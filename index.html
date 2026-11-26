@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-game="isaac">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14100d">
+  <meta name="description" content="Roguelike Trivia Quiz for The Binding of Isaac (all 720 passive & active items and all bosses) and Slay the Spire 2 (all 298 relics and 595 cards with real game art).">
+  <title>Spire &amp; Basement — Binding of Isaac &amp; Slay the Spire 2 Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand" id="brandBtn" role="button" tabindex="0" title="Back to active quiz">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="mark-isaac"></span>
+        <span class="mark-spire"></span>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">Spire &amp; Basement</h1>
+        <p class="brand-sub">Isaac &amp; Slay the Spire 2 Trivia</p>
+      </div>
+    </div>
+
+    <nav class="game-switch" aria-label="Choose Game">
+      <button type="button" class="game-tab active" id="tabIsaac" data-game-tab="isaac">
+        <span class="tab-dot isaac-dot"></span>
+        <span>Binding of Isaac</span>
+      </button>
+      <button type="button" class="game-tab" id="tabSts2" data-game-tab="sts2">
+        <span class="tab-dot sts2-dot"></span>
+        <span>Slay the Spire 2</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="hud-pill" title="Current run score">
+        <span class="hud-label">SCORE</span>
+        <span class="hud-val" id="hudScore">0</span>
+      </div>
+      <div class="hud-pill" title="Current answer streak">
+        <span class="hud-label">STREAK</span>
+        <span class="hud-val" id="hudStreak">0</span>
+      </div>
+      <button type="button" class="icon-btn" id="btnCompendium" title="Browse full real asset compendium">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="btn-lbl">Codex</span>
+      </button>
+      <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" title="Toggle sound effects">
+        <svg id="iconSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="iconSoundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" hidden><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="control-ribbon" aria-label="Quiz modes and filters">
+    <div class="mode-group" id="modeButtons" role="tablist" aria-label="Quiz mode"></div>
+    <div class="divider-v" aria-hidden="true"></div>
+    <div class="filter-group" id="filterBar"></div>
+    <div class="session-group">
+      <div class="seg-control" role="group" aria-label="Session format">
+        <button type="button" class="seg-btn active" id="sessRun10" data-session="run10">10-Round Run</button>
+        <button type="button" class="seg-btn" id="sessEndless" data-session="endless">Endless</button>
+      </div>
+      <button type="button" class="toggle-chip" id="btnAssist" aria-pressed="false" title="Toggle live name autocomplete suggestions while typing">
+        <span class="chip-indicator"></span>
+        <span>Name Assist</span>
+      </button>
+    </div>
+  </section>
+
+  <main class="stage-wrap" id="quizMain">
+    <!-- Loading Screen -->
+    <div class="loading-card" id="loadingCard">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="loading-title">Opening the Vault &amp; Spire…</p>
+      <p class="loading-sub" id="loadingSub">Loading real game items, bosses, relics, and cards</p>
+    </div>
+
+    <!-- Active Quiz Stage -->
+    <section class="quiz-grid" id="quizStage" hidden>
+      <!-- Left: Visual Specimen Column -->
+      <div class="specimen-panel" id="specimenPanel">
+        <div class="specimen-top">
+          <div class="round-badge" id="roundBadge">ROUND 1 / 10</div>
+          <div class="pool-meta" id="poolMeta">720 Items</div>
+        </div>
+
+        <div class="specimen-viewport" id="specimenViewport">
+          <!-- Populated dynamically: Isaac Pedestal / Isaac Boss Stage / STS2 Relic / STS2 Effect Scroll / STS2 Textless Real Card -->
+        </div>
+
+        <div class="specimen-footer">
+          <div class="hint-strip" id="hintStrip" hidden></div>
+          <div class="specimen-controls">
+            <button type="button" class="ghost-btn" id="btnHint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span id="btnHintText">Hint (-20 pts)</span>
+            </button>
+            <button type="button" class="ghost-btn" id="btnExtraToggle" hidden></button>
+            <button type="button" class="ghost-btn danger-ghost" id="btnSkip">Give Up / Skip</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Answer Console & Reveal Panel -->
+      <div class="console-panel" id="consolePanel">
+        <div class="prompt-header">
+          <span class="prompt-kicker" id="promptKicker">BINDING OF ISAAC · ITEMS</span>
+          <h2 class="prompt-heading" id="promptHeading">Identify this item</h2>
+          <p class="prompt-instructions" id="promptInstructions">Type the item's name. Add what it does for bonus points!</p>
+        </div>
+
+        <!-- Answer Form -->
+        <form class="answer-form" id="answerForm" autocomplete="off" novalidate>
+          <!-- Primary Input Field -->
+          <div class="field-block" id="primaryFieldBlock">
+            <div class="field-head">
+              <label class="field-label" for="primaryInput" id="primaryLabel">Item Name</label>
+              <span class="pts-tag primary-pts" id="primaryPts">+100 pts</span>
+            </div>
+            <div class="input-wrap">
+              <input
+                type="text"
+                id="primaryInput"
+                class="text-input"
+                placeholder="Type item name…"
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+              >
+              <ul class="ac-list" id="primaryAcList" role="listbox" hidden></ul>
+            </div>
+          </div>
+
+          <!-- Secondary / Bonus Text Input Field (Effect or Name) -->
+          <div class="field-block bonus-block" id="bonusTextBlock">
+            <div class="field-head">
+              <label class="field-label" for="bonusInput" id="bonusLabel">Bonus: What does it do?</label>
+              <span class="pts-tag bonus-pts" id="bonusPts">+50 BONUS</span>
+            </div>
+            <div class="input-wrap">
+              <input
+                type="text"
+                id="bonusInput"
+                class="text-input bonus-input"
+                placeholder="e.g. homing tears, flight, +1.5x damage…"
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <ul class="ac-list" id="bonusAcList" role="listbox" hidden></ul>
+            </div>
+          </div>
+
+          <!-- Bonus Chip Picker (STS2 Relic Rarity OR Isaac Boss Chapter) -->
+          <div class="field-block bonus-block" id="bonusChipsBlock" hidden>
+            <div class="field-head">
+              <span class="field-label" id="bonusChipsLabel">Bonus: What rarity is this relic?</span>
+              <span class="pts-tag bonus-pts" id="bonusChipsPts">+50 BONUS</span>
+            </div>
+            <div class="chip-grid" id="bonusChipsGrid" role="radiogroup"></div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="submit-btn" id="btnSubmit">
+              <span>Lock In Answer</span>
+              <kbd>Enter</kbd>
+            </button>
+          </div>
+        </form>
+
+        <!-- Post-Answer Reveal Panel -->
+        <div class="reveal-card" id="revealCard" hidden>
+          <div class="reveal-verdict" id="revealVerdict"></div>
+          <div class="reveal-breakdown" id="revealBreakdown"></div>
+          <div class="reveal-facts" id="revealFacts"></div>
+          <div class="reveal-actions">
+            <button type="button" class="next-btn" id="btnNext">
+              <span id="btnNextText">Next Question</span>
+              <kbd>Enter</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Best Record Footer -->
+        <div class="console-footer">
+          <div class="stat-mini">
+            <span class="stat-k">Accuracy</span>
+            <span class="stat-v" id="statAcc">—</span>
+          </div>
+          <div class="stat-mini">
+            <span class="stat-k">Bonuses Hit</span>
+            <span class="stat-v" id="statBonus">0</span>
+          </div>
+          <div class="stat-mini">
+            <span class="stat-k">Best Streak</span>
+            <span class="stat-v" id="statBest">0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10-Round Run Summary Screen -->
+    <section class="summary-card" id="summaryCard" hidden>
+      <div class="summary-top">
+        <div class="grade-seal" id="summaryGrade">S</div>
+        <div class="summary-head">
+          <p class="summary-kicker" id="summaryMode">RUN COMPLETE</p>
+          <h2 class="summary-title" id="summaryTitle">Basement Veteran</h2>
+          <p class="summary-sub" id="summarySub">You identified 9 of 10 specimens with 6 bonuses.</p>
+        </div>
+      </div>
+
+      <div class="summary-metrics" id="summaryMetrics"></div>
+
+      <div class="summary-history">
+        <h3 class="history-title">Round Breakdown</h3>
+        <div class="history-list" id="summaryList"></div>
+      </div>
+
+      <div class="summary-actions">
+        <button type="button" class="submit-btn" id="btnPlayAgain">Play Another 10-Round Run</button>
+        <button type="button" class="ghost-btn" id="btnSwitchEndless">Switch to Endless Mode</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Compendium / Study Codex Modal -->
+  <div class="modal-backdrop" id="codexModal" hidden>
+    <div class="codex-sheet" role="dialog" aria-modal="true" aria-labelledby="codexTitle">
+      <div class="codex-header">
+        <div>
+          <h2 id="codexTitle">Real Asset Codex</h2>
+          <p class="codex-sub" id="codexCount">Browse all official game sprites &amp; cards</p>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseCodex" aria-label="Close codex">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="codex-toolbar">
+        <div class="codex-tabs" id="codexTabs">
+          <button type="button" class="codex-tab active" data-codex="isaac-items">Isaac Items</button>
+          <button type="button" class="codex-tab" data-codex="isaac-bosses">Isaac Bosses</button>
+          <button type="button" class="codex-tab" data-codex="sts2-relics">STS2 Relics</button>
+          <button type="button" class="codex-tab" data-codex="sts2-cards">STS2 Cards</button>
+        </div>
+        <input type="search" id="codexSearch" class="codex-search" placeholder="Search by name, effect, floor, or rarity…">
+      </div>
+      <div class="codex-grid" id="codexGrid"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <span>Fan-made trivia quiz · Real Binding of Isaac assets from <a href="https://bindingofisaacrebirth.wiki.gg/" target="_blank" rel="noopener">Isaac Wiki</a> · Real Slay the Spire 2 assets from <a href="https://spire-codex.com/" target="_blank" rel="noopener">Spire Codex</a></span>
+  </footer>
+
+  <script src="js/audio.js"></script>
+  <script src="js/matcher.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
